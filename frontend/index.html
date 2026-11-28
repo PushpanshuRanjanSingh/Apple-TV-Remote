@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Apple TV Remote — macOS Controller</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="stage-bg" aria-hidden="true"></div>
+
+  <div class="remote-shell">
+    <!-- Disconnected State: Compact Pairing Card -->
+    <section id="pairing-panel" class="remote-card pairing-card">
+      <div class="card-topbar">
+        <span class="topbar-title">Apple TV Remote</span>
+        <div class="connection-pill" id="ws-status" title="WebSocket live sync">
+          <span class="dot"></span>
+          <span class="label">Connecting…</span>
+        </div>
+      </div>
+
+      <div class="scan-bar">
+        <input
+          id="host-input"
+          type="text"
+          placeholder="Apple TV IP (e.g. 192.168.1.6)"
+          autocomplete="off"
+        />
+        <button id="scan-btn" class="mini-pill-btn" type="button">Scan</button>
+      </div>
+
+      <div id="device-list" class="device-list">
+        <div class="empty-state">Scanning for Apple TVs…</div>
+      </div>
+
+      <div id="lan-hint" class="lan-hint hidden"></div>
+    </section>
+
+    <!-- Connected State: Single-Column Real Apple TV Remote + Apps + Now Playing Card -->
+    <main id="controller-stage" class="remote-card hidden">
+      <!-- Card Header: Device Name + Menu (...) + Disconnect (X) -->
+      <header id="connected-controls" class="card-topbar hidden">
+        <span id="connected-device-name" class="topbar-title" title="Connected Apple TV">Apple TV</span>
+        <div class="topbar-btns">
+          <button
+            id="more-btn"
+            class="top-icon-btn"
+            title="Remote Options"
+            aria-label="Remote Options"
+            type="button"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <circle cx="5" cy="12" r="1.7" />
+              <circle cx="12" cy="12" r="1.7" />
+              <circle cx="19" cy="12" r="1.7" />
+            </svg>
+          </button>
+          <button
+            id="disconnect-btn"
+            class="top-close-btn"
+            title="Disconnect"
+            aria-label="Disconnect"
+            type="button"
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Remote / Apps Segmented Switch -->
+      <div class="segmented-pill" role="tablist" aria-label="Remote view">
+        <button id="tab-remote" class="seg-btn active" type="button" role="tab" aria-selected="true">
+          Remote
+        </button>
+        <button id="tab-apps" class="seg-btn" type="button" role="tab" aria-selected="false">
+          Apps
+        </button>
+      </div>
+
+      <!-- VIEW 1: REMOTE + INLINE KEYBOARD + NOW PLAYING -->
+      <section id="remote-view" class="remote-view">
+        <!-- Keyboard & Power Mini Row -->
+        <div class="utility-row">
+          <button
+            id="kbd-toggle-btn"
+            class="utility-circle-btn"
+            title="Focus Keyboard Input"
+            aria-label="Focus Keyboard Input"
+            type="button"
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2" y="5" width="20" height="14" rx="2.5" />
+              <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 15h10" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <button
+            id="power-btn"
+            class="utility-circle-btn"
+            data-cmd="turn_off"
+            title="Power"
+            aria-label="Power"
+            type="button"
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3v8" stroke-linecap="round" />
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Circular Clickpad -->
+        <div id="dpad-pad" class="clickpad" aria-label="Directional clickpad">
+          <button class="pad-dir pad-up" data-cmd="up" title="Up (↑)" aria-label="Up" type="button">
+            <span class="pad-dot"></span>
+          </button>
+          <button class="pad-dir pad-left" data-cmd="left" title="Left (←)" aria-label="Left" type="button">
+            <span class="pad-dot"></span>
+          </button>
+          <button class="pad-center" data-cmd="select" title="Select (Enter)" aria-label="Select" type="button"></button>
+          <button class="pad-dir pad-right" data-cmd="right" title="Right (→)" aria-label="Right" type="button">
+            <span class="pad-dot"></span>
+          </button>
+          <button class="pad-dir pad-down" data-cmd="down" title="Down (↓)" aria-label="Down" type="button">
+            <span class="pad-dot"></span>
+          </button>
+        </div>
+
+        <!-- Authentic Siri Remote 3-Row Button Cluster -->
+        <div class="siri-buttons">
+          <button class="siri-btn" data-cmd="menu" title="Back / Menu (Esc)" aria-label="Back" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button class="siri-btn" data-cmd="home" title="TV / Home (H)" aria-label="Home" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="5" width="18" height="12" rx="2.2" />
+              <path d="M8 20h8" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <div class="siri-left-col">
+            <button class="siri-btn" data-cmd="play_pause" title="Play / Pause (Space)" aria-label="Play or Pause" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+                <polygon points="5 6 13 12 5 18 5 6" stroke-linejoin="round" />
+                <line x1="16" y1="6.5" x2="16" y2="17.5" stroke-linecap="round" />
+                <line x1="19.5" y1="6.5" x2="19.5" y2="17.5" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <button id="mute-btn" class="siri-btn" title="Mute / Unmute (M)" aria-label="Mute" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M11 5 6 9H3v6h3l5 4V5Z" stroke-linejoin="round" />
+                <path d="m22 9-6 6M16 9l6 6" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="siri-volume-pill" aria-label="Volume rocker">
+            <button class="vol-btn" data-cmd="volume_up" title="Volume Up (+)" aria-label="Volume Up" type="button">+</button>
+            <button class="vol-btn" data-cmd="volume_down" title="Volume Down (-)" aria-label="Volume Down" type="button">&minus;</button>
+          </div>
+        </div>
+
+        <!-- Inline Keyboard Input directly inside Remote (Enter / Done sends automatically) -->
+        <div id="kbd-inline" class="kbd-inline">
+          <form id="text-form" class="text-form">
+            <input
+              id="text-input"
+              type="text"
+              inputmode="text"
+              enterkeyhint="send"
+              placeholder="Type to Apple TV (press Enter to send)…"
+              autocomplete="off"
+            />
+          </form>
+          <div id="text-history" class="text-history hidden"></div>
+        </div>
+
+        <!-- Bottom Now Playing Media Player Display -->
+        <section id="now-playing-panel" class="media-player">
+          <div class="artwork-box" id="artwork-tile">
+            <img id="artwork-img" class="artwork-img hidden" alt="Now Playing Artwork" />
+            <div id="artwork-fallback" class="artwork-fallback">
+              <span id="artwork-glyph">TV</span>
+            </div>
+          </div>
+
+          <div class="media-meta">
+            <div id="np-title" class="np-title">Apple TV Ready</div>
+            <div id="np-subtitle" class="np-subtitle">Nothing Playing</div>
+          </div>
+
+          <div class="media-transport">
+            <button class="media-tbtn" data-cmd="skip_backward" title="Skip Back 15s" aria-label="Rewind" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M11 18V6l-8.5 6L11 18zm.5-6 8.5 6V6l-8.5 6z" />
+              </svg>
+            </button>
+            <button id="media-play-btn" class="media-tbtn main" data-cmd="play_pause" title="Play / Pause" aria-label="Play or Pause" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M7 5h3.5v14H7V5zm6.5 0H17v14h-3.5V5z" />
+              </svg>
+            </button>
+            <button class="media-tbtn" data-cmd="skip_forward" title="Skip Forward 15s" aria-label="Fast Forward" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-bar">
+              <div id="np-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="progress-times">
+              <span id="np-pos">0:00</span>
+              <span id="np-dur">0:00</span>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 2: APPS LAUNCHER (Preserves full 16:10 tile size with visible scrollbar) -->
+      <section id="apps-view" class="apps-view hidden">
+        <div class="app-search-wrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <input
+            id="app-search-input"
+            type="text"
+            placeholder="Search apps..."
+            autocomplete="off"
+          />
+        </div>
+        <div id="apps-grid" class="apps-grid">
+          <div class="empty-state">Loading apps…</div>
+        </div>
+      </section>
+
+      <!-- Compact Options (...) Popover -->
+      <div id="more-popover" class="card-popover hidden">
+        <div class="popover-head">
+          <span>Connection Info</span>
+          <span id="power-badge" class="muted-tag">On</span>
+        </div>
+        <div class="info-rows">
+          <div><span>App</span><strong id="np-app">Apple TV</strong></div>
+          <div><span>Playback</span><strong id="playback-badge">idle</strong></div>
+          <div><span>Volume</span><strong><span id="volume-value">50</span>%</strong></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 4-Digit PIN Pairing Modal -->
+  <div id="pin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+    <div class="remote-card modal-card">
+      <h3 id="pin-modal-title">Pair Apple TV</h3>
+      <p id="pin-modal-desc" class="modal-desc">
+        Enter the 4-digit PIN displayed on your Apple TV screen.
+      </p>
+      <form id="pin-form">
+        <input
+          id="pin-input"
+          class="pin-input"
+          type="text"
+          inputmode="numeric"
+          maxlength="8"
+          placeholder="1234"
+          autocomplete="off"
+          required
+        />
+        <div id="pin-error" class="form-error hidden"></div>
+        <div class="modal-actions">
+          <button id="pin-cancel" class="mini-pill-btn" type="button">Cancel</button>
+          <button class="mini-pill-btn primary" type="submit">Verify PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
