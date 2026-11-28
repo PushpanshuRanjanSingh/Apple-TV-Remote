@@ -178,6 +178,23 @@ class TestPyATVImportAndScan:
         with pytest.raises(BackendUnavailableError, match="pyatv is not installed"):
             await backend.scan()
 
+    async def test_missing_pyatv_dependency_is_reported(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        def import_with_missing_dependency(_name: str) -> None:
+            raise ModuleNotFoundError("No module named 'zeroconf'", name="zeroconf")
+
+        monkeypatch.setattr(
+            "backend.controller.importlib.import_module",
+            import_with_missing_dependency,
+        )
+        backend = PyATVBackend(credentials_path=tmp_path / "creds.json")
+        with pytest.raises(
+            BackendUnavailableError,
+            match="required module 'zeroconf' is unavailable",
+        ):
+            await backend.scan()
+
     async def test_scan_maps_configs_and_protocols(self, tmp_path: Path) -> None:
         cfg = _make_fake_config(protocols=[FakeProtocol.Companion, FakeProtocol.AirPlay, FakeProtocol.Companion])
         atv = _make_fake_atv()

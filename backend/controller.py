@@ -641,11 +641,21 @@ class PyATVBackend(AppleTVBackend):
         try:
             self._pyatv_module = importlib.import_module("pyatv")
             return self._pyatv_module
-        except ImportError as exc:
+        except ModuleNotFoundError as exc:
+            if exc.name != "pyatv":
+                missing_module = exc.name or "an unknown module"
+                raise BackendUnavailableError(
+                    f"pyatv could not be imported because required module "
+                    f"'{missing_module}' is unavailable: {exc}"
+                ) from exc
             raise BackendUnavailableError(
                 "pyatv is not installed in the current Python environment. "
                 "Install it with `pip install pyatv` (Python 3.11-3.13 recommended if "
                 "native wheels are unavailable for Python 3.15) or use Simulated mode."
+            ) from exc
+        except ImportError as exc:
+            raise BackendUnavailableError(
+                f"pyatv could not be imported in the current Python environment: {exc}"
             ) from exc
 
     def _load_credentials(self) -> dict[str, dict[str, str]]:
